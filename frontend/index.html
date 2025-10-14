@@ -260,8 +260,7 @@
         }
 
         .hidden {
-            display: none !important;
-            visibility: hidden !important;
+            display: none;
         }
 
         @media (max-width: 768px) {
@@ -316,6 +315,7 @@
             <button id="generateBtn" class="btn btn-success">Start Generating Data</button>
             <button id="stopBtn" class="btn btn-danger">Stop & Analyze</button>
             <button id="clearBtn" class="btn clear-btn">Clear Data</button>
+            <button id="analysisBtn" class="btn btn-info">View Latest Analysis</button>
         </div>
         
         <div style="background: #e3f2fd; padding: 1rem; border-radius: 5px; margin-bottom: 1rem; color: #1976d2;">
@@ -324,6 +324,7 @@
                 <li>Click "Start Generating Data" to begin automatic data generation every 5 seconds</li>
                 <li>Click "Stop & Analyze" to stop generation and automatically view analysis results</li>
                 <li>Click "Clear Data" to reset and start fresh</li>
+                <li>Click "View Latest Analysis" to see previous analysis results</li>
             </ol>
             <p style="margin: 0.5rem 0 0 0; font-size: 0.9rem;"><strong>Note:</strong> The analysis will appear automatically when you click "Stop & Analyze" and the page will scroll to show the results.</p>
         </div>
@@ -343,13 +344,6 @@
                 <!-- Analysis will be inserted here -->
             </div>
         </div>
-
-        <div id="sessionsSection" class="data-section">
-            <h2>Generation Sessions History</h2>
-            <div id="sessionsGrid" class="data-grid">
-                <!-- Session cards will be inserted here -->
-            </div>
-        </div>
     </div>
 
     <script>
@@ -367,13 +361,12 @@
         const generateBtn = document.getElementById('generateBtn');
         const stopBtn = document.getElementById('stopBtn');
         const clearBtn = document.getElementById('clearBtn');
+        const analysisBtn = document.getElementById('analysisBtn');
         const errorMessage = document.getElementById('errorMessage');
         const dataGrid = document.getElementById('dataGrid');
         const dataCount = document.getElementById('dataCount');
         const analysisSection = document.getElementById('analysisSection');
         const analysisCard = document.getElementById('analysisCard');
-        const sessionsSection = document.getElementById('sessionsSection');
-        const sessionsGrid = document.getElementById('sessionsGrid');
 
         // Auto-generation variables
         let generationInterval = null;
@@ -390,8 +383,9 @@
         loginForm.addEventListener('submit', handleLogin);
         logoutBtn.addEventListener('click', handleLogout);
         generateBtn.addEventListener('click', startAutoGeneration);
-        stopBtn.addEventListener('click', stopGeneration);
+        stopBtn.addEventListener('click', stopAutoGeneration);
         clearBtn.addEventListener('click', clearData);
+        analysisBtn.addEventListener('click', fetchAnalysis);
 
         async function checkAuth() {
             try {
@@ -533,12 +527,9 @@
                 if (response.ok) {
                     const data = await response.json();
                     await fetchUserData();
-                    // Hide analysis section when data is cleared
                     analysisSection.classList.add('hidden');
-                    analysisSection.style.display = 'none';
                     showError(errorMessage, data.message, 'success');
                     setTimeout(() => hideError(errorMessage), 3000);
-                    await fetchUserSessions();
                 } else {
                     const data = await response.json();
                     showError(errorMessage, data.message || 'Failed to clear data');
@@ -568,16 +559,15 @@
                     const data = await response.json();
                     console.log('Analysis data received:', data); // Debug log
                     if (data.analysis) {
-                        displayAnalysis(data.analysis, data.session);
-                        showError(errorMessage, `Analysis completed! Session: ${data.session.session_id}`, 'success');
-                        setTimeout(() => hideError(errorMessage), 5000);
+                        displayAnalysis(data.analysis);
+                        showError(errorMessage, 'Analysis completed successfully!', 'success');
+                        setTimeout(() => hideError(errorMessage), 3000);
                         // Scroll to analysis section
                         analysisSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
                     } else {
                         showError(errorMessage, data.message || 'No analysis data received');
                     }
                     await fetchUserData();
-                    await fetchUserSessions();
                 } else {
                     const data = await response.json();
                     showError(errorMessage, data.message || 'Failed to stop generation');
@@ -592,6 +582,29 @@
             }
         }
 
+        async function fetchAnalysis() {
+            try {
+                const response = await fetch(`${API_BASE}/user-analysis`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.analysis.length > 0) {
+                        displayAnalysis(data.analysis[data.analysis.length - 1]);
+                    } else {
+                        showError(errorMessage, 'No analysis data found');
+                    }
+                } else {
+                    const data = await response.json();
+                    showError(errorMessage, data.message || 'Failed to fetch analysis');
+                }
+            } catch (error) {
+                showError(errorMessage, 'Network error');
+            }
+        }
 
         async function fetchUserData() {
             try {
@@ -607,23 +620,6 @@
                 }
             } catch (error) {
                 console.error('Failed to fetch user data:', error);
-            }
-        }
-
-        async function fetchUserSessions() {
-            try {
-                const response = await fetch(`${API_BASE}/user-sessions`, {
-                    headers: {
-                        'Authorization': `Bearer ${authToken}`
-                    }
-                });
-
-                if (response.ok) {
-                    const data = await response.json();
-                    displaySessions(data.sessions);
-                }
-            } catch (error) {
-                console.error('Failed to fetch user sessions:', error);
             }
         }
 
@@ -645,17 +641,11 @@
             `).join('');
         }
 
-        function displayAnalysis(analysis, session = null) {
+        function displayAnalysis(analysis) {
             console.log('Displaying analysis:', analysis); // Debug log
-            console.log('Session data:', session); // Debug log
             console.log('Analysis section element:', analysisSection); // Debug log
-            
-            // Make sure the analysis section is visible
             analysisSection.classList.remove('hidden');
-            analysisSection.style.display = 'block';
-            analysisSection.style.visibility = 'visible';
-            
-            console.log('Analysis section is now visible');
+            console.log('Analysis section classes after removing hidden:', analysisSection.className); // Debug log
             
             const alertsHtml = analysis.alerts && analysis.alerts.length > 0 ? `
                 <div class="alerts">
@@ -664,17 +654,7 @@
                 </div>
             ` : '';
 
-            const sessionHtml = session ? `
-                <div class="session-info" style="background: #e8f5e8; padding: 1rem; border-radius: 5px; margin-bottom: 1rem; border-left: 4px solid #4caf50;">
-                    <h3 style="color: #2e7d32; margin-bottom: 0.5rem;">📊 Generation Session</h3>
-                    <p><strong>Session ID:</strong> ${session.session_id}</p>
-                    <p><strong>Duration:</strong> ${Math.round(session.duration_seconds)} seconds</p>
-                    <p><strong>Stopped at:</strong> ${new Date(session.stop_time).toLocaleString()}</p>
-                </div>
-            ` : '';
-
-            const analysisHtml = `
-                ${sessionHtml}
+            analysisCard.innerHTML = `
                 <div class="analysis-stats">
                     <div class="stat">
                         <h3>Temperature</h3>
@@ -698,29 +678,6 @@
                     <p>Analyzed at: ${new Date(analysis.analyzed_at).toLocaleString()}</p>
                 </div>
             `;
-            
-            console.log('Setting analysis HTML:', analysisHtml);
-            analysisCard.innerHTML = analysisHtml;
-            console.log('Analysis card innerHTML set, length:', analysisCard.innerHTML.length);
-        }
-
-        function displaySessions(sessions) {
-            if (sessions.length === 0) {
-                sessionsGrid.innerHTML = '<p style="text-align: center; color: #666; padding: 2rem;">No generation sessions found. Start generating data to see session history.</p>';
-                return;
-            }
-
-            sessionsGrid.innerHTML = sessions.map(session => `
-                <div class="data-card" style="border-left-color: #4caf50;">
-                    <div class="data-time">${new Date(session.stop_time).toLocaleString()}</div>
-                    <div class="data-values">
-                        <div><strong>Session:</strong> ${session.session_id}</div>
-                        <div><strong>Duration:</strong> ${Math.round(session.duration_seconds)}s</div>
-                        <div><strong>Readings:</strong> ${session.total_readings}</div>
-                        <div><strong>Alerts:</strong> ${session.analysis.alerts.length}</div>
-                    </div>
-                </div>
-            `).join('');
         }
 
         function showLogin() {
@@ -742,9 +699,6 @@
                 clearInterval(generationInterval);
                 generationInterval = null;
             }
-            
-            // Load sessions history
-            fetchUserSessions();
         }
 
         function showError(element, message, type = 'error') {
@@ -756,7 +710,6 @@
         function hideError(element) {
             element.classList.add('hidden');
         }
-
     </script>
 </body>
 </html>
