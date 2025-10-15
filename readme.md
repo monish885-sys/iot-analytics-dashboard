@@ -1,18 +1,61 @@
-# IoT Analytics Dashboard
+# 🌡️ IoT Analytics Dashboard
 
-A full-stack IoT data analytics system with user authentication, data generation, and real-time analysis.
+[![Python](https://img.shields.io/badge/Python-3.9+-blue.svg)](https://python.org)
+[![Flask](https://img.shields.io/badge/Flask-2.3+-green.svg)](https://flask.palletsprojects.com/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-4.5+-brightgreen.svg)](https://mongodb.com)
+[![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-yellow.svg)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-## Features
+A **full-stack IoT data analytics system** built with Flask, MongoDB, and modern JavaScript. Features real-time sensor data generation, statistical analysis, user authentication, and a responsive web interface.
 
-- **User Authentication**: JWT-based login system with role-based access
-- **Data Generation**: Generate random IoT sensor data (temperature, humidity, pressure)
-- **Real-time Analysis**: Statistical analysis with alerts for anomalies
-- **MongoDB Storage**: Persistent storage for users, sensor data, and analysis results
-- **Modern UI**: Clean, responsive HTML/JavaScript frontend
+## 🚀 Live Demo
 
-## Sample Users
+**Frontend**: http://localhost:3001 | **Backend API**: http://localhost:5001
 
-- **Admin**: `admin` / `admin123` (full access)
+## ✨ Key Features
+
+- 🔐 **JWT Authentication** - Secure login system with role-based access control
+- 📊 **Real-time Data Generation** - Simulated IoT sensor data (temperature, humidity, pressure)
+- 📈 **Statistical Analysis** - Comprehensive data analysis with alerts and insights
+- 🗄️ **MongoDB Integration** - Persistent storage for users, data, and analysis results
+- 🎨 **Modern UI** - Clean, responsive interface with real-time updates
+- 🔍 **Data Visualization** - Interactive charts and statistical summaries
+- ⚠️ **Smart Alerts** - Automatic anomaly detection and notifications
+
+## 🏗️ Architecture
+
+```
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│   Frontend      │    │   Backend       │    │   Database      │
+│   (Port 3001)   │◄──►│   (Port 5001)   │◄──►│   MongoDB       │
+│                 │    │                 │    │                 │
+│ • HTML/CSS/JS   │    │ • Flask API     │    │ • User Data     │
+│ • JWT Auth      │    │ • JWT Security  │    │ • Sensor Data   │
+│ • Real-time UI  │    │ • Data Analysis │    │ • Analysis      │
+└─────────────────┘    └─────────────────┘    └─────────────────┘
+```
+
+## 📁 Project Structure
+
+```
+Cloud/
+├── backend/
+│   ├── app.py              # Flask application
+│   ├── requirements.txt    # Python dependencies
+│   └── venv/              # Virtual environment
+├── frontend/
+│   └── index.html         # Single-page application
+├── start_simple.sh        # Quick start script
+├── README.md              # Project documentation
+├── LICENSE                # MIT License
+├── CONTRIBUTING.md        # Contribution guidelines
+├── .gitignore            # Git ignore rules
+└── requirements-dev.txt   # Development dependencies
+```
+
+## 👥 Sample Users
+
+- **Admin**: `admin` / `admin123` (full system access)
 - **Analyst**: `analyst` / `analyst123` (data generation and analysis)
 
 ## Quick Start

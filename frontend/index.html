@@ -316,6 +316,7 @@
             <button id="stopBtn" class="btn btn-danger">Stop & Analyze</button>
             <button id="clearBtn" class="btn clear-btn">Clear Data</button>
             <button id="analysisBtn" class="btn btn-info">View Latest Analysis</button>
+            <button id="testAnalysisBtn" class="btn" style="background: #9c27b0; color: white;">Test Analysis Display</button>
         </div>
         
         <div style="background: #e3f2fd; padding: 1rem; border-radius: 5px; margin-bottom: 1rem; color: #1976d2;">
@@ -338,8 +339,8 @@
             </div>
         </div>
 
-        <div id="analysisSection" class="analysis-section hidden">
-            <h2>Latest Analysis</h2>
+        <div id="analysisSection" class="analysis-section hidden" style="border: 3px solid #4caf50; background: #f1f8e9;">
+            <h2 style="color: #2e7d32; text-align: center; margin-bottom: 1rem;">📊 Latest Analysis Results</h2>
             <div id="analysisCard" class="analysis-card">
                 <!-- Analysis will be inserted here -->
             </div>
@@ -383,9 +384,10 @@
         loginForm.addEventListener('submit', handleLogin);
         logoutBtn.addEventListener('click', handleLogout);
         generateBtn.addEventListener('click', startAutoGeneration);
-        stopBtn.addEventListener('click', stopAutoGeneration);
+        stopBtn.addEventListener('click', stopGeneration);
         clearBtn.addEventListener('click', clearData);
         analysisBtn.addEventListener('click', fetchAnalysis);
+        document.getElementById('testAnalysisBtn').addEventListener('click', testAnalysisDisplay);
 
         async function checkAuth() {
             try {
@@ -559,11 +561,14 @@
                     const data = await response.json();
                     console.log('Analysis data received:', data); // Debug log
                     if (data.analysis) {
+                        console.log('About to display analysis:', data.analysis); // Debug log
                         displayAnalysis(data.analysis);
-                        showError(errorMessage, 'Analysis completed successfully!', 'success');
-                        setTimeout(() => hideError(errorMessage), 3000);
+                        showError(errorMessage, 'Analysis completed successfully! Scroll down to see results.', 'success');
+                        setTimeout(() => hideError(errorMessage), 5000);
                         // Scroll to analysis section
-                        analysisSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        setTimeout(() => {
+                            analysisSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }, 1000);
                     } else {
                         showError(errorMessage, data.message || 'No analysis data received');
                     }
@@ -647,6 +652,11 @@
             analysisSection.classList.remove('hidden');
             console.log('Analysis section classes after removing hidden:', analysisSection.className); // Debug log
             
+            // Force visibility with inline style as backup
+            analysisSection.style.display = 'block';
+            analysisSection.style.visibility = 'visible';
+            console.log('Analysis section display style:', analysisSection.style.display); // Debug log
+            
             const alertsHtml = analysis.alerts && analysis.alerts.length > 0 ? `
                 <div class="alerts">
                     <h3>⚠️ Alerts</h3>
@@ -655,29 +665,38 @@
             ` : '';
 
             analysisCard.innerHTML = `
+                <div style="background: #e8f5e8; padding: 1rem; border-radius: 5px; margin-bottom: 1rem; border-left: 4px solid #4caf50;">
+                    <h3 style="color: #2e7d32; margin: 0;">✅ Analysis Complete!</h3>
+                    <p style="color: #2e7d32; margin: 0.5rem 0 0 0;">Your IoT sensor data has been analyzed successfully.</p>
+                </div>
                 <div class="analysis-stats">
                     <div class="stat">
-                        <h3>Temperature</h3>
+                        <h3>🌡️ Temperature</h3>
                         <p>Avg: ${analysis.temperature.avg}°C</p>
                         <p>Range: ${analysis.temperature.min}°C - ${analysis.temperature.max}°C</p>
+                        <p>Std Dev: ${analysis.temperature.std}°C</p>
                     </div>
                     <div class="stat">
-                        <h3>Humidity</h3>
+                        <h3>💧 Humidity</h3>
                         <p>Avg: ${analysis.humidity.avg}%</p>
                         <p>Range: ${analysis.humidity.min}% - ${analysis.humidity.max}%</p>
+                        <p>Std Dev: ${analysis.humidity.std}%</p>
                     </div>
                     <div class="stat">
-                        <h3>Pressure</h3>
+                        <h3>📊 Pressure</h3>
                         <p>Avg: ${analysis.pressure.avg} hPa</p>
                         <p>Range: ${analysis.pressure.min} hPa - ${analysis.pressure.max} hPa</p>
+                        <p>Std Dev: ${analysis.pressure.std} hPa</p>
                     </div>
                 </div>
                 ${alertsHtml}
                 <div class="analysis-meta">
-                    <p>Total readings: ${analysis.total_readings}</p>
-                    <p>Analyzed at: ${new Date(analysis.analyzed_at).toLocaleString()}</p>
+                    <p><strong>Total readings:</strong> ${analysis.total_readings}</p>
+                    <p><strong>Analyzed at:</strong> ${new Date(analysis.analyzed_at).toLocaleString()}</p>
                 </div>
             `;
+            
+            console.log('Analysis HTML set:', analysisCard.innerHTML); // Debug log
         }
 
         function showLogin() {
@@ -709,6 +728,42 @@
 
         function hideError(element) {
             element.classList.add('hidden');
+        }
+
+        function testAnalysisDisplay() {
+            console.log('Testing analysis display...');
+            
+            // Create sample analysis data
+            const sampleAnalysis = {
+                temperature: {
+                    avg: 25.5,
+                    min: 20.1,
+                    max: 30.8,
+                    std: 3.2
+                },
+                humidity: {
+                    avg: 65.2,
+                    min: 45.0,
+                    max: 85.0,
+                    std: 12.5
+                },
+                pressure: {
+                    avg: 1013.2,
+                    min: 995.5,
+                    max: 1025.8,
+                    std: 8.9
+                },
+                total_readings: 10,
+                analyzed_at: new Date().toISOString(),
+                alerts: ['High temperature detected', 'Low pressure warning']
+            };
+            
+            displayAnalysis(sampleAnalysis);
+            showError(errorMessage, 'Test analysis displayed successfully!', 'success');
+            setTimeout(() => hideError(errorMessage), 3000);
+            
+            // Scroll to analysis section
+            analysisSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
     </script>
 </body>
